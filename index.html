@@ -1,0 +1,298 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Prototipo E‑commerce</title>
+  <meta name="description" content="E‑commerce especializado em artigos de oficina e motosserras — layout responsivo, CSS moderno e animações." />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    /* ====== Reset essencial ====== */
+    *{box-sizing:border-box;margin:0;padding:0}
+    html,body,#app{height:100%}
+    body{font-family:Inter,system-ui,Segoe UI,Roboto,'Helvetica Neue',Arial;line-height:1.4;color:#0f172a;background:linear-gradient(180deg,#f7fbff, #eef6fb);-webkit-font-smoothing:antialiased}
+
+    /* ====== Layout ====== */
+    header{position:sticky;top:0;z-index:60;background:rgba(255,255,255,0.85);backdrop-filter:blur(6px);border-bottom:1px solid rgba(15,23,42,0.06)}
+    .container{max-width:1200px;margin:0 auto;padding:1rem}
+    .nav{display:flex;align-items:center;justify-content:space-between;gap:1rem}
+    .brand{display:flex;align-items:center;gap:.75rem}
+    .logo{width:44px;height:44px;border-radius:10px;background:linear-gradient(135deg,#ff7a18,#af002d);display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;box-shadow:0 6px 18px rgba(175,0,45,0.12);transform:translateY(0);transition:transform .25s}
+    .logo:hover{transform:translateY(-3px) rotate(-6deg)}
+    .brand h1{font-size:1.05rem}
+    .search{flex:1;margin:0 1rem;display:flex;align-items:center}
+    .search input{flex:1;padding:.6rem .9rem;border-radius:10px;border:1px solid rgba(15,23,42,0.08);outline:none;transition:box-shadow .18s,transform .18s}
+    .search input:focus{box-shadow:0 6px 20px rgba(15,23,42,0.06);transform:translateY(-2px)}
+    .actions{display:flex;gap:.5rem;align-items:center}
+    .btn{padding:.5rem .85rem;border-radius:10px;border:none;background:#0f172a;color:#fff;font-weight:600;cursor:pointer;box-shadow:0 8px 22px rgba(15,23,42,0.08);transition:transform .16s,box-shadow .16s}
+    .btn.light{background:transparent;color:#0f172a;border:1px solid rgba(15,23,42,0.06)}
+    .btn:hover{transform:translateY(-3px)}
+
+    /* ====== Hero ====== */
+    .hero{padding:3.25rem 0;display:grid;grid-template-columns:1fr 420px;gap:2rem;align-items:center}
+    .hero-card{background:linear-gradient(180deg,#ffffff,#fbfdff);padding:2rem;border-radius:18px;box-shadow:0 20px 50px rgba(12,22,37,0.06);position:relative;overflow:hidden}
+    .hero h2{font-size:1.9rem;color:#071133;letter-spacing:-0.02em}
+    .hero p{margin-top:.6rem;color:#334155}
+    .cta{margin-top:1.25rem;display:flex;gap:.75rem}
+    .figure{display:flex;flex-direction:column;gap:.6rem;align-items:flex-end}
+    .figure img{width:100%;max-width:380px;border-radius:12px;transform:translateY(0);transition:transform .6s cubic-bezier(.2,.9,.3,1)}
+    .hero-card:hover .figure img{transform:translateY(-10px) rotate(-2deg)}
+
+    /* ====== Filters & grid ====== */
+    .controls{display:flex;align-items:center;gap:.75rem;margin:1.2rem 0}
+    .chip{padding:.45rem .7rem;border-radius:999px;border:1px solid rgba(15,23,42,0.06);background:#fff;cursor:pointer;font-weight:600;transition:transform .12s}
+    .chip:hover{transform:translateY(-4px)}
+
+    .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1rem}
+    .card{background:linear-gradient(180deg,#ffffff,#fbfdff);border-radius:12px;padding:1rem;border:1px solid rgba(15,23,42,0.04);box-shadow:0 10px 30px rgba(12,22,37,0.05);display:flex;flex-direction:column;gap:.75rem;transform:translateY(0);transition:transform .22s,box-shadow .22s}
+    .card:hover{transform:translateY(-8px);box-shadow:0 30px 60px rgba(12,22,37,0.08)}
+    .product-img{height:160px;border-radius:10px;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#f6fbff,#eef5ff);overflow:hidden}
+    .product-img img{max-width:100%;max-height:100%;object-fit:contain;transform:scale(1);transition:transform .4s}
+    .card:hover .product-img img{transform:scale(1.06) rotate(-2deg)}
+    .meta{display:flex;justify-content:space-between;align-items:center}
+    .price{font-weight:800;color:#0f172a}
+    .add{display:flex;gap:.5rem}
+
+    /* ====== Badge & tags ====== */
+    .badge{font-size:.72rem;padding:.25rem .5rem;border-radius:999px;background:linear-gradient(90deg,#ffefc2,#ffd8a8);font-weight:700}
+
+    /* ====== Cart panel ====== */
+    .cart-panel{position:fixed;right:20px;bottom:20px;background:linear-gradient(180deg,#fff,#f7fbff);width:340px;border-radius:14px;padding:1rem;box-shadow:0 22px 60px rgba(10,20,35,0.12);transform:translateY(20px) scale(.98);opacity:.98}
+
+    /* ====== Footer ====== */
+    footer{margin-top:3rem;padding:2rem 0;color:#334155}
+
+    /* ====== Responsive ====== */
+    @media (max-width:980px){
+      .hero{grid-template-columns:1fr;}
+      .grid{grid-template-columns:repeat(2,1fr)}
+      .container{padding:0.85rem}
+    }
+    @media (max-width:640px){
+      .grid{grid-template-columns:1fr}
+      .search{display:none}
+      .brand h1{display:none}
+      .nav{gap:.5rem}
+      .hero{padding:2rem 0}
+    }
+
+    /* ====== Micro-animations ====== */
+    @keyframes pulseGlow{0%{box-shadow:0 0 0 0 rgba(175,0,45,0.12)}70%{box-shadow:0 0 0 16px rgba(175,0,45,0)}100%{box-shadow:0 0 0 0 rgba(175,0,45,0)}}
+    .pulse{animation:pulseGlow 2.8s infinite}
+
+    /* ====== small helpers ====== */
+    .muted{color:#667085;font-size:.95rem}
+    .flex{display:flex;align-items:center}
+    .gap-1{gap:1rem}
+  </style>
+</head>
+<body>
+  <div id="app">
+
+    <header>
+      <div class="container nav">
+        <div class="brand">
+          <div class="logo">OM</div>
+          <div>
+            <h1>Oficina & Motosserras</h1>
+            <div class="muted" style="font-size:.78rem">Peças, ferramentas e manutenção</div>
+          </div>
+        </div>
+
+        <div class="search">
+          <input id="searchInput" type="search" placeholder="Procure: lâmina, corrente, óleo, furadeira..." aria-label="buscar produtos">
+        </div>
+
+        <div class="actions">
+          <button class="btn light" id="filterBtn">Filtros</button>
+          <button class="btn" id="openCart">Carrinho (<span id="cartCount">0</span>)</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="container">
+      <section class="hero">
+        <div class="hero-card">
+          <h2>As ferramentas que fazem o trabalho</h2>
+          <p>Produtos selecionados para oficinas e motosserreiros: resistência, reposição e segurança. Navegue, adicione ao carrinho e finalize com confiança.</p>
+          <div class="cta">
+            <button class="btn" onclick="scrollToGrid()">Ver produtos</button>
+            <button class="btn light" onclick="showSpecial()">Promoções</button>
+          </div>
+
+          <div style="margin-top:1.2rem;display:flex;gap:1rem;align-items:center">
+            <div class="chip">Motosserras</div>
+            <div class="chip">Peças</div>
+            <div class="chip">Ferramentas</div>
+            <div class="chip">Lubrificantes</div>
+          </div>
+
+          <div class="muted" style="margin-top:1rem">Atendimento: Segunda - Sexta • 08:00 - 18:00</div>
+        </div>
+
+        <div class="figure">
+          <img src="Img/sthil.jpg" alt="motosserra"/>
+          <div class="muted" style="font-size:.86rem">Imagem meramente ilustrativa</div>
+        </div>
+      </section>
+
+      <section style="margin-top:1.2rem">
+        <div class="controls">
+          <div class="muted">Ordenar por:</div>
+          <select id="sort" class="chip" onchange="applySort()">
+            <option value="featured">Destaques</option>
+            <option value="price-asc">Menor preço</option>
+            <option value="price-desc">Maior preço</option>
+          </select>
+
+          <div style="margin-left:auto" class="muted">Mostrando <strong id="shownCount">0</strong> produtos</div>
+        </div>
+
+        <div id="productGrid" class="grid" aria-live="polite">
+          <!-- cards serão renderizados via JS -->
+        </div>
+      </section>
+
+      <footer>
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:1rem">
+          <div>
+            <strong>Oficina & Motosserras</strong>
+            <div class="muted">Endereço: Rua Exemplo, 123 — Barreiras, BA</div>
+            <div class="muted">Contato: (77) 9 9999-9999 • suporte@oficina-motos.com</div>
+          </div>
+          <div class="muted">© <span id="year"></span> Todos os direitos reservados</div>
+        </div>
+      </footer>
+
+    </main>
+
+    <!-- Cart panel (modal simplificada) -->
+    <div id="cartPanel" class="cart-panel" style="display:none">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:.6rem">
+        <strong>Carrinho</strong>
+        <button class="btn light" onclick="toggleCart()">Fechar</button>
+      </div>
+      <div id="cartItems" style="max-height:260px;overflow:auto;display:flex;flex-direction:column;gap:.6rem"></div>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-top:.8rem">
+        <div class="muted">Total:</div>
+        <div class="price">R$ <span id="cartTotal">0.00</span></div>
+      </div>
+      <div style="margin-top:.8rem;display:flex;gap:.6rem">
+        <button class="btn" onclick="checkout()">Finalizar</button>
+        <button class="btn light" onclick="clearCart()">Limpar</button>
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    // ====== Dados iniciais (exemplos) ======
+    const PRODUCTS = [
+      {id:1,title:'Motosserra Profissional X2000',price:1899.00,tag:'Motosserra',img:'Img/Motosera.jpg'},
+      {id:2,title:'Corrente 3/8" Alta Durabilidade',price:79.90,tag:'Peças',img:'Img/corrente 3-8.webp'},
+      {id:3,title:'Lâmina Serra 45cm — Reforçada',price:249.50,tag:'Peças',img:'Img/Serra lamina.jpg'},
+      {id:4,title:'Conjunto de Chaves 12 peças',price:139.90,tag:'Ferramentas',img:'Img/Conjunto 12 peças.jpg'},
+      {id:5,title:'Óleo 2T Sintético 1L',price:49.90,tag:'Lubrificantes',img:'Img/Oleo 2 t.webp'},
+      {id:6,title:'Protetor auricular profissional',price:89.00,tag:'Segurança',img:'Img/Fone protetor.jpg'}
+    ];
+
+    // ====== Estado simples ======
+    let state = {products:[...PRODUCTS],cart:{},shown:PRODUCTS.length};
+
+    // ====== Utilitários ======
+    const $ = id => document.getElementById(id);
+
+    function formatBRL(v){return v.toFixed(2).replace('.',',')}
+
+    // ====== Render produtos ======
+    function renderProducts(list){
+      const grid = $('productGrid'); grid.innerHTML='';
+      list.forEach(p=>{
+        const card = document.createElement('article'); card.className='card';
+        card.innerHTML = `
+          <div class="product-img"><img src="${p.img}" alt="${p.title}"/></div>
+          <div style="display:flex;flex-direction:column;gap:.5rem">
+            <div style="display:flex;justify-content:space-between;align-items:center">
+              <div style="display:flex;flex-direction:column">
+                <strong>${p.title}</strong>
+                <div class="muted" style="font-size:.85rem">Categoria: ${p.tag}</div>
+              </div>
+              <div class="badge pulse">${p.tag}</div>
+            </div>
+            <div class="meta">
+              <div class="price">R$ ${formatBRL(p.price)}</div>
+              <div class="add">
+                <button class="btn light" onclick="quickView(${p.id})">Ver</button>
+                <button class="btn" onclick="addToCart(${p.id})">Adicionar</button>
+              </div>
+            </div>
+          </div>
+        `;
+        grid.appendChild(card);
+      });
+      $('shownCount').textContent = list.length;
+    }
+
+    // ====== Busca simples ======
+    const searchInput = $('searchInput');
+    if(searchInput){searchInput.addEventListener('input',e=>{
+      const q = e.target.value.trim().toLowerCase();
+      if(!q) { renderProducts(state.products); return }
+      const filtered = state.products.filter(p=>p.title.toLowerCase().includes(q) || p.tag.toLowerCase().includes(q));
+      renderProducts(filtered);
+    })}
+
+    // ====== Ordenação ======
+    function applySort(){
+      const v = $('sort').value;
+      let arr = [...state.products];
+      if(v==='price-asc') arr.sort((a,b)=>a.price-b.price);
+      if(v==='price-desc') arr.sort((a,b)=>b.price-a.price);
+      renderProducts(arr);
+    }
+
+    // ====== Cart logic ======
+    function addToCart(id){
+      const p = state.products.find(x=>x.id===id); if(!p) return;
+      state.cart[id] = (state.cart[id]||0)+1;
+      updateCartUI();
+      // micro-feedback animation
+      const count = $('cartCount'); count.classList.add('pulse'); setTimeout(()=>count.classList.remove('pulse'),900);
+    }
+
+    function updateCartUI(){
+      const panel = $('cartItems'); panel.innerHTML=''; let total=0; let count=0;
+      Object.keys(state.cart).forEach(k=>{
+        const pid = Number(k); const qty = state.cart[k]; const p = state.products.find(x=>x.id===pid);
+        if(!p) return;
+        count += qty; total += p.price*qty;
+        const line = document.createElement('div'); line.style.display='flex';line.style.justifyContent='space-between';line.style.alignItems='center';
+        line.innerHTML = `<div style="display:flex;gap:.6rem;align-items:center"><img src="${p.img}" style="width:54px;height:42px;object-fit:cover;border-radius:6px"/><div><strong style="font-size:.92rem">${p.title}</strong><div class="muted" style="font-size:.78rem">R$ ${formatBRL(p.price)}</div></div></div><div style="display:flex;gap:.4rem;align-items:center"><button class="btn light" onclick="dec(${p.id})">-</button><div style="min-width:22px;text-align:center">${qty}</div><button class="btn light" onclick="inc(${p.id})">+</button></div>`;
+        panel.appendChild(line);
+      });
+      $('cartCount').textContent = count; $('cartTotal').textContent = formatBRL(total);
+    }
+
+    function inc(id){ state.cart[id]=(state.cart[id]||0)+1; updateCartUI(); }
+    function dec(id){ if(!state.cart[id]) return; state.cart[id]--; if(state.cart[id]<=0) delete state.cart[id]; updateCartUI(); }
+    function clearCart(){ state.cart={}; updateCartUI(); }
+
+    function toggleCart(){ const panel = $('cartPanel'); panel.style.display = (panel.style.display==='none')? 'block':'none'; }
+    const openCart = $('openCart'); if(openCart) openCart.addEventListener('click',()=>{toggleCart();});
+
+    // ====== Quick view & checkout (simples) ======
+    function quickView(id){ const p=state.products.find(x=>x.id===id); if(!p) return alert(p.title+' — R$ '+formatBRL(p.price)); }
+    function checkout(){ if(Object.keys(state.cart).length===0){ alert('Carrinho vazio.'); return } alert('Função de checkout simulada. Valor: R$ '+formatBRL(Number($('cartTotal').textContent.replace(',','.')))); }
+
+    // ====== Helpers UI ======
+    function scrollToGrid(){ document.querySelector('#productGrid').scrollIntoView({behavior:'smooth'}); }
+    function showSpecial(){ alert('Promoções: 10% em manutenção de motosserras nas próximas 72 horas.'); }
+
+    // ====== Inicialização ======
+    (function init(){ renderProducts(state.products); updateCartUI(); $('year').textContent = new Date().getFullYear(); })();
+
+  </script>
+</body>
+</html>
